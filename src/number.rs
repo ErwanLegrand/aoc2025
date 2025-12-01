@@ -42,9 +42,9 @@ impl<const MIN: i32, const MAX: i32> std::ops::Neg for RangeLimitedInt<MIN, MAX>
     }    
 }
 
-impl<const MIN: i32, const MAX: i32> std::convert::Into<i32> for RangeLimitedInt<MIN, MAX> {
-    fn into(self) -> i32 {
-        self.0
+impl<const MIN: i32, const MAX: i32> std::convert::From<RangeLimitedInt<MIN, MAX>> for i32 {
+    fn from(val: RangeLimitedInt<MIN, MAX>) -> Self {
+        val.0
     }
 }
 

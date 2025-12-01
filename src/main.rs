@@ -6,7 +6,7 @@ use crate::parser::parse_input;
 mod number;
 mod parser;
 
-fn main() -> () {
+fn main() {
     // Executable takes one argument: input file path
     let argv: Vec<String> = std::env::args().collect();
     if argv.len() != 2 {

@@ -40,11 +40,11 @@ fn parse_number(s: &str) -> Result<RangeLimitedInt<0, 99>, ParseError> {
 
 fn parse_line(line: &str) -> Result<RangeLimitedInt<0, 99>, ParseError> {
     // First character must be either "L" or "R"
-    if line.chars().next().unwrap() == 'L' {
+    if line.starts_with('L') {
         let number_str = &line[1..];
         let parsed = parse_number(number_str)?;
         Ok(RangeLimitedInt::<0, 99>::new(100 - parsed.value()).unwrap())
-    } else if line.chars().next().unwrap() == 'R' {
+    } else if line.starts_with('R') {
         let number_str = &line[1..];
         let parsed = parse_number(number_str)?;
         Ok(RangeLimitedInt::<0, 99>::new(parsed.value()).unwrap())
