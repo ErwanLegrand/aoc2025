@@ -21,15 +21,14 @@ impl<const MIN: i32, const MAX: i32> RangeLimitedInt<MIN, MAX> {
         self.0
     }
 
-    pub(crate) fn looped_add(&self, other: RangeLimitedInt<MIN, MAX>) -> RangeLimitedInt<MIN, MAX> {
-        if MAX - self.0 < other.0 {
-            let overflow = other.0 - (MAX - self.0) - 1;
+    pub(crate) fn looped_add(&self, other: i32) -> RangeLimitedInt<MIN, MAX> {
+        let range = MAX - MIN + 1;
+        let other = other % range;
+        if (MAX - other) < self.0 {
+            let overflow = self.0 - (MAX - other) - 1;
             RangeLimitedInt::<MIN, MAX>::new(MIN + overflow).unwrap()
-        } else if (MIN + self.0) > other.0 {
-            let underflow = other.0 - (MIN + self.0) + 1;
-            RangeLimitedInt::<MIN, MAX>::new(MAX - underflow).unwrap()
         } else {
-            RangeLimitedInt::<MIN, MAX>::new(self.0 + other.0).unwrap()
+            RangeLimitedInt::<MIN, MAX>::new(self.0 + other).unwrap()
         }
     }
 }
@@ -62,25 +61,27 @@ mod tests {
     #[test]
     fn test_looped_add() {
         let a = RangeLimitedInt::<0, 99>::new(90).unwrap();
-        let b = RangeLimitedInt::<0, 99>::new(20).unwrap();
-        let c = a.looped_add(b);
-        assert_eq!(c.value(), 10);
+        let b = a.looped_add(20);
+        assert_eq!(b.value(), 10);
 
-        let d = RangeLimitedInt::<0, 99>::new(10).unwrap();
-        let e = RangeLimitedInt::<0, 99>::new(20).unwrap();
-        let f = d.looped_add(e);
-        assert_eq!(f.value(), 30);
+        let c = RangeLimitedInt::<0, 99>::new(10).unwrap();
+        let d = c.looped_add(20);
+        assert_eq!(d.value(), 30);
+
+        let g = RangeLimitedInt::<-99, 99>::new(95).unwrap();
+        let h = g.looped_add(10);
+        assert_eq!(h.value(), -94);
     }
     #[test]
     fn test_neg() {
         let a = RangeLimitedInt::<0, 99>::new(50).unwrap();
         let b = -a;
-        assert_eq!(b.value(), -50);
+        assert_eq!(b, -50);
     }
     #[test]
     fn test_into() {
         let a = RangeLimitedInt::<0, 99>::new(50).unwrap();
-        let b = a.into();
+        let b: i32 = a.into();
         assert_eq!(b, 50);
     }
 }
